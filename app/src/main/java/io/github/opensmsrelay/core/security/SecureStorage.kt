@@ -41,6 +41,10 @@ class SecureStorage @Inject constructor(
     fun saveSmtpFromEmail(from: String) = put(KEY_SMTP_FROM, from)
     fun getSmtpFromEmail(): String = get(KEY_SMTP_FROM)
 
+    fun saveSmtpRecipients(recipients: List<String>) = put(KEY_SMTP_RECIPIENTS, recipients.joinToString(","))
+    fun getSmtpRecipients(): List<String> = get(KEY_SMTP_RECIPIENTS)
+        .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
     // ── SMS destinations ─────────────────────────────────────────────────────
 
     fun saveSmsDestinations(destinations: List<String>) = put(KEY_SMS_DESTINATIONS, destinations.joinToString(","))
@@ -80,6 +84,7 @@ class SecureStorage @Inject constructor(
         private const val KEY_SMTP_PASSWORD    = "smtp_password"
         private const val KEY_SMTP_USERNAME    = "smtp_username"
         private const val KEY_SMTP_FROM        = "smtp_from"
+        private const val KEY_SMTP_RECIPIENTS  = "smtp_recipients"
         private const val KEY_SMS_DESTINATIONS = "sms_destinations"
         private const val KEY_DB_PASSPHRASE    = "db_passphrase"
     }

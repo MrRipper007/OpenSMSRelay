@@ -30,7 +30,8 @@ class EmailSettingsRepositoryImpl @Inject constructor(
                 ?: SecurityType.STARTTLS,
             username     = secureStorage.getSmtpUsername(),
             password     = secureStorage.getSmtpPassword(),
-            fromEmail    = secureStorage.getSmtpFromEmail()
+            fromEmail    = secureStorage.getSmtpFromEmail(),
+            recipients   = secureStorage.getSmtpRecipients()
         )
     }
 
@@ -40,6 +41,7 @@ class EmailSettingsRepositoryImpl @Inject constructor(
         secureStorage.saveSmtpPassword(settings.password)
         secureStorage.saveSmtpUsername(settings.username)
         secureStorage.saveSmtpFromEmail(settings.fromEmail)
+        secureStorage.saveSmtpRecipients(settings.recipients)
         dataStore.edit { prefs ->
             prefs[PreferenceKeys.SMTP_ENABLED]  = settings.isEnabled
             prefs[PreferenceKeys.SMTP_HOST]     = settings.host

@@ -13,6 +13,8 @@ class ValidateSmtpSettingsUseCase @Inject constructor() {
         if (settings.password.isBlank()) return Result.Error("Password is required")
         if (settings.fromEmail.isBlank()) return Result.Error("From email is required")
         if (!settings.fromEmail.isValidEmail()) return Result.Error("From email is not valid")
+        val invalidRecipient = settings.recipients.firstOrNull { !it.isValidEmail() }
+        if (invalidRecipient != null) return Result.Error("Invalid recipient email: $invalidRecipient")
         return Result.Success(Unit)
     }
 }

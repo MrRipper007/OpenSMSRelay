@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.opensmsrelay.core.common.Result
 import io.github.opensmsrelay.domain.model.EmailSettings
+import io.github.opensmsrelay.domain.model.Rule
+import io.github.opensmsrelay.domain.model.SenderMatchType
+import io.github.opensmsrelay.domain.model.SmsMessage
 import io.github.opensmsrelay.domain.repository.EmailSettingsRepository
 import io.github.opensmsrelay.domain.usecase.ValidateSmtpSettingsUseCase
+import io.github.opensmsrelay.forwarding.EmailForwarder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +20,7 @@ import javax.inject.Inject
 data class EmailSettingsUiState(
     val settings: EmailSettings = EmailSettings(),
     val isSaving: Boolean = false,
+    val isTesting: Boolean = false,
     val testResult: String? = null,
     val saveError: String? = null
 )
@@ -23,7 +28,8 @@ data class EmailSettingsUiState(
 @HiltViewModel
 class EmailSettingsViewModel @Inject constructor(
     private val emailSettingsRepository: EmailSettingsRepository,
-    private val validateSmtpSettingsUseCase: ValidateSmtpSettingsUseCase
+    private val validateSmtpSettingsUseCase: ValidateSmtpSettingsUseCase,
+    private val emailForwarder: EmailForwarder
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EmailSettingsUiState())
@@ -53,6 +59,42 @@ class EmailSettingsViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isSaving = true)
             emailSettingsRepository.save(settings)
             _uiState.value = _uiState.value.copy(isSaving = false)
+        }
+    }
+
+    fun testEmail() {
+        val settings = _uiState.value.settings
+        when (val validation = validateSmtpSettingsUseCase(settings)) {
+            is Result.Error -> {
+                _uiState.value = _uiState.value.copy(saveError = validation.message)
+                return
+            }
+            else -> {}
+        }
+
+        if (settings.recipients.isEmpty()) {
+            _uiState.value = _uiState.value.copy(saveError = "At least one recipient email is required")
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isTesting = true, saveError = null, testResult = null)
+            emailSettingsRepository.save(settings)
+
+            val testMessage = SmsMessage(sender = "Test", body = "Test from Open SMS Relay")
+            val testRule = Rule(
+                name = "Test Email",
+                matchType = SenderMatchType.CONTAINS,
+                senderValue = "Test",
+                emailDestinations = settings.recipients
+            )
+
+            when (val result = emailForwarder.send(testMessage, testRule, settings, testMessage.body)) {
+                is Result.Success -> _uiState.value = _uiState.value.copy(testResult = "Test email sent!")
+                is Result.Error -> _uiState.value = _uiState.value.copy(testResult = "Failed: ${result.message}")
+                else -> {}
+            }
+            _uiState.value = _uiState.value.copy(isTesting = false)
         }
     }
 
