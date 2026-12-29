@@ -3,6 +3,7 @@ package io.github.opensmsrelay.feature.rules
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,7 +48,7 @@ fun RuleListScreen(
     onEditRule: (Long) -> Unit,
     viewModel: RulesViewModel = hiltViewModel()
 ) {
-    val rules by viewModel.rules.collectAsState()
+    val loadedRules by viewModel.rules.collectAsState()
     var ruleToDelete by remember { mutableStateOf<Rule?>(null) }
 
     ruleToDelete?.let { rule ->
@@ -77,6 +78,7 @@ fun RuleListScreen(
             }
         }
     ) { padding ->
+        val rules = loadedRules ?: return@Scaffold
         if (rules.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -89,7 +91,9 @@ fun RuleListScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(padding),
+                // Bottom space keeps the last rule clear of the add button.
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(rules, key = { it.id }) { rule ->

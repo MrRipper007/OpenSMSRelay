@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.opensmsrelay.core.common.Result
+import io.github.opensmsrelay.core.common.parseEmailList
 import io.github.opensmsrelay.domain.model.EmailSettings
 import io.github.opensmsrelay.domain.model.Rule
 import io.github.opensmsrelay.domain.model.SenderMatchType
@@ -19,6 +20,8 @@ import javax.inject.Inject
 
 data class EmailSettingsUiState(
     val settings: EmailSettings = EmailSettings(),
+    // Kept as typed: rebuilding it from the parsed list would remove a comma as it is entered.
+    val recipientsText: String = "",
     val isSaving: Boolean = false,
     val isTesting: Boolean = false,
     val testResult: String? = null,
@@ -38,12 +41,20 @@ class EmailSettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val settings = emailSettingsRepository.get()
-            _uiState.value = _uiState.value.copy(settings = settings)
+            _uiState.value = _uiState.value.copy(
+                settings = settings,
+                recipientsText = settings.recipients.joinToString(", ")
+            )
         }
     }
 
     fun updateSettings(settings: EmailSettings) {
         _uiState.value = _uiState.value.copy(settings = settings, saveError = null, testResult = null)
+    }
+
+    fun updateRecipientsText(text: String) {
+        updateSettings(_uiState.value.settings.copy(recipients = text.parseEmailList()))
+        _uiState.value = _uiState.value.copy(recipientsText = text)
     }
 
     fun save() {

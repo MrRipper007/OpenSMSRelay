@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class LogsUiState(
+    val isLoading: Boolean = true,
     val logs: List<ForwardingLog> = emptyList(),
     val filter: LogFilter = LogFilter.ALL,
     val showClearConfirm: Boolean = false,
@@ -55,6 +56,7 @@ class LogsViewModel @Inject constructor(
             }
         }
         LogsUiState(
+            isLoading = false,
             logs = filtered,
             filter = filter,
             showClearConfirm = showClear,

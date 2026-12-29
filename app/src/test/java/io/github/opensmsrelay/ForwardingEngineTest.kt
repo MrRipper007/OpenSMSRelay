@@ -66,7 +66,8 @@ class ForwardingEngineTest {
         coEvery { appSettings.get() } returns AppSettings(
             forwardingEnabled = true,
             privacyMode = true,
-            otpMasking = true
+            otpMasking = true,
+            consentAccepted = true
         )
         coEvery { matchRules(message) } returns listOf(rule)
         coEvery { emailSettings.get() } returns EmailSettings(isEnabled = true)
@@ -90,7 +91,8 @@ class ForwardingEngineTest {
 
         coEvery { appSettings.get() } returns AppSettings(
             forwardingEnabled = true,
-            privacyMode = true
+            privacyMode = true,
+            consentAccepted = true
         )
         coEvery { matchRules(message) } returns emptyList()
         coEvery { logs.insert(capture(inserted)) } returns 1L
@@ -102,5 +104,64 @@ class ForwardingEngineTest {
         assertEquals(ForwardingStatus.NOT_ATTEMPTED, inserted.captured.emailStatus)
         coVerify(exactly = 1) { logs.insert(any()) }
         verify(exactly = 0) { retryScheduler.enqueue(any()) }
+    }
+
+    private suspend fun smsStatusWhen(smsForwardingEnabled: Boolean): ForwardingStatus {
+        val message = SmsMessage(sender = "BANK", body = "Hello", receivedAt = 400L)
+        val rule = Rule(
+            id = 8L,
+            name = "Bank",
+            matchType = SenderMatchType.EXACT,
+            senderValue = "BANK",
+            forwardEmail = false,
+            forwardSms = true,
+            smsDestinations = listOf("0771234567")
+        )
+        val inserted = slot<ForwardingLog>()
+
+        coEvery { appSettings.get() } returns AppSettings(
+            forwardingEnabled = true,
+            consentAccepted = true
+        )
+        coEvery { matchRules(message) } returns listOf(rule)
+        coEvery { emailSettings.get() } returns EmailSettings()
+        coEvery { smsSettings.get() } returns SmsSettings(isEnabled = smsForwardingEnabled)
+        coEvery { smsForwarder.send(any(), any(), any()) } returns Result.Success(Unit)
+        coEvery { logs.insert(capture(inserted)) } returns 1L
+
+        engine.process(message)
+        return inserted.captured.smsStatus
+    }
+
+    @Test
+    fun `sms is not sent while sms forwarding is off`() = runTest {
+        assertEquals(ForwardingStatus.DISABLED, smsStatusWhen(smsForwardingEnabled = false))
+        coVerify(exactly = 0) { smsForwarder.send(any(), any(), any()) }
+    }
+
+    @Test
+    fun `sms is sent to the rule's numbers while sms forwarding is on`() = runTest {
+        assertEquals(ForwardingStatus.SUCCESS, smsStatusWhen(smsForwardingEnabled = true))
+        coVerify(exactly = 1) { smsForwarder.send(any(), listOf("0771234567"), any()) }
+    }
+
+    @Test
+    fun `nothing is forwarded before consent is accepted`() = runTest {
+        val message = SmsMessage(sender = "BANK", body = "Hello", receivedAt = 300L)
+        val inserted = slot<ForwardingLog>()
+
+        coEvery { appSettings.get() } returns AppSettings(
+            forwardingEnabled = true,
+            consentAccepted = false
+        )
+        coEvery { logs.insert(capture(inserted)) } returns 1L
+
+        engine.process(message)
+
+        assertEquals(ForwardingStatus.DISABLED, inserted.captured.emailStatus)
+        assertEquals(ForwardingStatus.DISABLED, inserted.captured.smsStatus)
+        coVerify(exactly = 0) { matchRules(any()) }
+        coVerify(exactly = 0) { emailForwarder.send(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { smsForwarder.send(any(), any(), any()) }
     }
 }

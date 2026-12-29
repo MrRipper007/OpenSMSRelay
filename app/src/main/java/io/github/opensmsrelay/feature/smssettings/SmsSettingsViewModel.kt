@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.opensmsrelay.core.common.Result
+import io.github.opensmsrelay.core.common.parsePhoneList
 import io.github.opensmsrelay.domain.model.SmsMessage
 import io.github.opensmsrelay.domain.model.SmsSettings
 import io.github.opensmsrelay.domain.repository.SmsSettingsRepository
@@ -18,6 +19,8 @@ import javax.inject.Inject
 
 data class SmsSettingsUiState(
     val settings: SmsSettings = SmsSettings(),
+    // Kept as typed: rebuilding it from the parsed list would remove a comma as it is entered.
+    val destinationsText: String = "",
     val isSaving: Boolean = false,
     val isTesting: Boolean = false,
     val testResult: String? = null
@@ -36,12 +39,20 @@ class SmsSettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val settings = smsSettingsRepository.get()
-            _uiState.value = _uiState.value.copy(settings = settings)
+            _uiState.value = _uiState.value.copy(
+                settings = settings,
+                destinationsText = settings.destinations.joinToString(", ")
+            )
         }
     }
 
     fun updateSettings(settings: SmsSettings) {
         _uiState.value = _uiState.value.copy(settings = settings, testResult = null)
+    }
+
+    fun updateDestinationsText(text: String) {
+        updateSettings(_uiState.value.settings.copy(destinations = text.parsePhoneList()))
+        _uiState.value = _uiState.value.copy(destinationsText = text)
     }
 
     fun save() {

@@ -15,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.opensmsrelay.R
 import io.github.opensmsrelay.domain.model.SmsMessage
 import io.github.opensmsrelay.forwarding.ForwardingEngine
+import io.github.opensmsrelay.notification.ForwardingStatusNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,9 @@ class SmsForwardingService : Service() {
 
     @Inject
     lateinit var forwardingEngine: ForwardingEngine
+
+    @Inject
+    lateinit var statusNotifier: ForwardingStatusNotifier
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeTasks = AtomicInteger(0)
@@ -53,6 +57,8 @@ class SmsForwardingService : Service() {
         activeTasks.incrementAndGet()
         scope.launch {
             try {
+                // Android 14+ lets the notification be swiped away, so put it back.
+                statusNotifier.refresh()
                 forwardingEngine.process(
                     SmsMessage(sender = sender, body = body, receivedAt = receivedAt)
                 )

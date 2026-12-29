@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,7 @@ import io.github.opensmsrelay.core.common.truncate
 import io.github.opensmsrelay.core.designsystem.components.ConfirmDialog
 import io.github.opensmsrelay.domain.model.ForwardingLog
 import io.github.opensmsrelay.domain.model.ForwardingStatus
+import io.github.opensmsrelay.domain.model.notForwardedReason
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,7 +109,7 @@ fun LogsScreen(
         ) {
             // Filter chips
             LazyRow(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(LogFilter.entries) { filter ->
@@ -119,6 +121,7 @@ fun LogsScreen(
                 }
             }
 
+            if (uiState.isLoading) return@Column
             if (uiState.logs.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -185,9 +188,14 @@ private fun LogCard(log: ForwardingLog, onRetry: () -> Unit) {
                 Text("Rule: $it", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Email: ${log.emailStatus.name}", style = MaterialTheme.typography.labelSmall)
-                Text("SMS: ${log.smsStatus.name}", style = MaterialTheme.typography.labelSmall)
+            val notForwardedReason = log.notForwardedReason
+            if (notForwardedReason != null) {
+                Text(notForwardedReason, style = MaterialTheme.typography.labelSmall)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Email: ${log.emailStatus.name}", style = MaterialTheme.typography.labelSmall)
+                    Text("SMS: ${log.smsStatus.name}", style = MaterialTheme.typography.labelSmall)
+                }
             }
             log.errorMessage?.let {
                 Text(

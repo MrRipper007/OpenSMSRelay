@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface LogRepository {
     fun getAllFlow(): Flow<List<ForwardingLog>>
     fun getFilteredFlow(emailStatus: ForwardingStatus? = null, smsStatus: ForwardingStatus? = null): Flow<List<ForwardingLog>>
+    fun getLatestMatchedFlow(): Flow<ForwardingLog?>
     suspend fun getAll(): List<ForwardingLog>
     suspend fun getById(id: Long): ForwardingLog?
     suspend fun getFailedEmailLogs(): List<ForwardingLog>

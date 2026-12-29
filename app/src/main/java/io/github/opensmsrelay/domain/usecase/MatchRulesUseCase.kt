@@ -1,5 +1,6 @@
 package io.github.opensmsrelay.domain.usecase
 
+import io.github.opensmsrelay.core.common.isSamePhoneNumber
 import io.github.opensmsrelay.domain.model.Rule
 import io.github.opensmsrelay.domain.model.SenderMatchType
 import io.github.opensmsrelay.domain.model.SmsMessage
@@ -19,8 +20,10 @@ class MatchRulesUseCase @Inject constructor(
     }
 
     private fun senderMatches(rule: Rule, sender: String): Boolean = when (rule.matchType) {
-        SenderMatchType.EXACT -> sender.equals(rule.senderValue.trim(), ignoreCase = true)
-        SenderMatchType.CONTAINS -> sender.contains(rule.senderValue.trim(), ignoreCase = true)
+        SenderMatchType.EXACT -> sender.equals(rule.senderValue.trim(), ignoreCase = true) ||
+            isSamePhoneNumber(sender, rule.senderValue)
+        SenderMatchType.CONTAINS -> sender.contains(rule.senderValue.trim(), ignoreCase = true) ||
+            isSamePhoneNumber(sender, rule.senderValue)
         SenderMatchType.REGEX -> runCatching {
             Regex(rule.senderValue, RegexOption.IGNORE_CASE).containsMatchIn(sender)
         }.getOrDefault(false)

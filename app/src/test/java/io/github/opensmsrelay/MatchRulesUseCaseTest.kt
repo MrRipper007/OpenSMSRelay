@@ -64,6 +64,29 @@ class MatchRulesUseCaseTest {
         assertTrue(result.isEmpty())
     }
 
+    private suspend fun matches(ruleValue: String, sender: String): Boolean {
+        coEvery { ruleRepository.getAll() } returns listOf(makeRule(SenderMatchType.EXACT, ruleValue))
+        return useCase(SmsMessage(sender = sender, body = "test")).isNotEmpty()
+    }
+
+    @Test
+    fun `exact match accepts the same number in local and international formats`() = runTest {
+        listOf(
+            "0761234567", "076 123 4567", "+94761234567", "+94 76-123-4567", "0094761234567", "94761234567"
+        ).forEach { assertTrue(it, matches(it, "+94761234567")) }
+        assertTrue(matches("+94761234567", "0761234567"))
+        assertTrue(matches("(555) 123-4567", "+15551234567"))
+    }
+
+    @Test
+    fun `exact match rejects different or partial numbers`() = runTest {
+        listOf(
+            "0761234568", "+95761234567", "4567", "1234567", "061234567", "761234567x"
+        ).forEach { assertTrue(it, !matches(it, "+94761234567")) }
+        assertTrue(!matches("1990", "+94761991990"))
+        assertTrue(!matches("BANK", "+94761234567"))
+    }
+
     @Test
     fun `contains match succeeds when sender contains value`() = runTest {
         val rule = makeRule(SenderMatchType.CONTAINS, "BANK")

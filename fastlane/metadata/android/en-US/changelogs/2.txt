@@ -1,4 +1,7 @@
-* Fixed the release build
+* New consent screen: open the app and accept it to resume forwarding
+* A notification now shows while forwarding is on
+* The SMS Forwarding switch now works: turn it on if your rules forward by SMS
+* Rules now match local and international forms of the same number
 * Email retries now use encrypted copies of the message and recipients
 * Privacy Mode now permanently redacts entries in the log and CSV exports
 * Removed the unfinished PIN lock placeholder

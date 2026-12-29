@@ -20,4 +20,5 @@ object PreferenceKeys {
     val FORWARDING_ENABLED = booleanPreferencesKey("forwarding_enabled")
     val PRIVACY_MODE       = booleanPreferencesKey("privacy_mode")
     val OTP_MASKING        = booleanPreferencesKey("otp_masking")
+    val CONSENT_ACCEPTED   = booleanPreferencesKey("consent_accepted")
 }

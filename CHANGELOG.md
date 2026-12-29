@@ -9,7 +9,19 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [1.1.0] - Unreleased
 
+### Added
+- Consent screen on first launch; nothing is forwarded until it is accepted, including after an update
+- Notification while forwarding is on, restored after a reboot; it must be allowed before forwarding can be turned on. It shows the active rules and last result, with buttons to view logs or turn forwarding off
+- Acceptable use section in the README
+- New app icon
+
 ### Fixed
+- Rules now match the same phone number in local and international formats, such as `0761234567` and `+94761234567`
+- The dashboard and logs now say when a message was not forwarded because no rule matched
+- The SMS Forwarding switch now works; while it is off, rules no longer forward by SMS. Turn it on in SMS Forward Settings if you use SMS forwarding
+- Commas can now be typed in the email and SMS settings; before, several addresses or numbers were joined into one
+- The keyboard no longer pushes form titles off the screen
+- The dashboard no longer briefly shows a false permission warning when it opens
 - Restored validation CI for unit tests, lint, debug builds, and minified release builds
 - Made automatic and manual email retries use encrypted recipient and payload snapshots
 - Redacted Privacy Mode entries permanently in the logs UI and CSV exports

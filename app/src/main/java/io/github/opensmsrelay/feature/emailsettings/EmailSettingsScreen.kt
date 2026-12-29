@@ -3,10 +3,10 @@ package io.github.opensmsrelay.feature.emailsettings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -83,7 +83,7 @@ fun EmailSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .navigationBarsPadding()
+                .consumeWindowInsets(padding)
                 .imePadding(),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -211,17 +211,8 @@ fun EmailSettingsScreen(
 
             item {
                 OutlinedTextField(
-                    value = settings.recipients.joinToString(", "),
-                    onValueChange = {
-                        viewModel.updateSettings(
-                            settings.copy(
-                                recipients = it
-                                    .split(",")
-                                    .map { email -> email.trim() }
-                                    .filter { email -> email.isNotEmpty() }
-                            )
-                        )
-                    },
+                    value = uiState.recipientsText,
+                    onValueChange = { viewModel.updateRecipientsText(it) },
                     label = { Text("Recipient Emails (comma-separated)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),

@@ -21,6 +21,7 @@ class AppSettingsRepositoryImpl @Inject constructor(
             forwardingEnabled = prefs[PreferenceKeys.FORWARDING_ENABLED] ?: false,
             privacyMode = prefs[PreferenceKeys.PRIVACY_MODE] ?: false,
             otpMasking = prefs[PreferenceKeys.OTP_MASKING] ?: false,
+            consentAccepted = prefs[PreferenceKeys.CONSENT_ACCEPTED] ?: false,
         )
     }
 
@@ -31,6 +32,7 @@ class AppSettingsRepositoryImpl @Inject constructor(
             prefs[PreferenceKeys.FORWARDING_ENABLED] = settings.forwardingEnabled
             prefs[PreferenceKeys.PRIVACY_MODE] = settings.privacyMode
             prefs[PreferenceKeys.OTP_MASKING] = settings.otpMasking
+            prefs[PreferenceKeys.CONSENT_ACCEPTED] = settings.consentAccepted
         }
     }
 }

@@ -20,6 +20,10 @@
     <!-- Keeps the CPU awake while the foreground service processes messages -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Shows a notification while forwarding is on, and restores it after a reboot -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Lets the app ask the user to exclude it from battery optimisation -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
@@ -38,6 +42,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:windowSoftInputMode="adjustResize"
             android:label="@string/app_name"
             android:theme="@style/Theme.OpenSMSRelay">
             <intent-filter>
@@ -55,6 +60,21 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
+
+        <!-- Restores the forwarding notification after a reboot or app update -->
+        <receiver
+            android:name=".receiver.StatusRestoreReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- "Turn off" button on the forwarding notification -->
+        <receiver
+            android:name=".receiver.TurnOffForwardingReceiver"
+            android:exported="false" />
 
         <!--
             Foreground service that processes and forwards each SMS.

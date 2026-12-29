@@ -19,4 +19,6 @@ Open SMS Relay forwards incoming SMS messages to email addresses or other phone 
 
 <b>Please note</b>
 
+Use this app only on your own phone, or with the clear permission of the phone's owner. A notification is shown while forwarding is on.
+
 Only SMS is supported, not RCS or messages from chat apps. Forwarded messages can contain private, banking or one-time codes, so only forward to destinations you control. Your mobile operator may charge for forwarded SMS.

@@ -16,11 +16,12 @@ class RulesViewModel @Inject constructor(
     private val ruleRepository: RuleRepository
 ) : ViewModel() {
 
-    val rules: StateFlow<List<Rule>> = ruleRepository.getAllFlow()
+    /** Null until the rules have loaded. */
+    val rules: StateFlow<List<Rule>?> = ruleRepository.getAllFlow()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
+            initialValue = null
         )
 
     fun deleteRule(rule: Rule) {

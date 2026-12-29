@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,11 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.opensmsrelay.core.common.toReadableDateTime
 import io.github.opensmsrelay.core.common.truncate
 import io.github.opensmsrelay.core.designsystem.components.PermissionBanner
 import io.github.opensmsrelay.core.designsystem.components.StatusCard
+import io.github.opensmsrelay.domain.model.notForwardedReason
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("BatteryLife") // GitHub-distributed real-time relay; user explicitly opts out of Doze.
@@ -68,11 +71,23 @@ fun DashboardScreen(
         ActivityResultContracts.StartActivityForResult()
     ) { viewModel.refreshPermissions() }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { viewModel.toggleForwarding(true) }
+
+    // Permissions and notification settings can change while the app is in the background.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshPermissions()
+        onPauseOrDispose { }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("Open SMS Relay") })
         }
     ) { padding ->
+        // Avoids a false "permission required" warning while the stored state loads.
+        if (uiState.isLoading) return@Scaffold
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -90,6 +105,22 @@ fun DashboardScreen(
                     onAction = {
                         permissionLauncher.launch(
                             arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)
+                        )
+                    }
+                )
+            }
+
+            if (!uiState.canShowNotification) {
+                PermissionBanner(
+                    message = if (uiState.forwardingEnabled)
+                        "Forwarding is on, but its notification is blocked. Allow notifications so anyone using this phone can see that messages are forwarded."
+                    else
+                        "Allow notifications to turn on forwarding. A notification is always shown while forwarding is on.",
+                    actionLabel = "Allow",
+                    onAction = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                         )
                     }
                 )
@@ -119,7 +150,17 @@ fun DashboardScreen(
                 Text("Forwarding Enabled", style = MaterialTheme.typography.titleMedium)
                 Switch(
                     checked = uiState.forwardingEnabled,
-                    onCheckedChange = { viewModel.toggleForwarding(it) },
+                    onCheckedChange = { enabled ->
+                        if (enabled && !uiState.canShowNotification &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                        ) {
+                            notificationPermissionLauncher.launch(
+                                Manifest.permission.POST_NOTIFICATIONS
+                            )
+                        } else {
+                            viewModel.toggleForwarding(enabled)
+                        }
+                    },
                     enabled = uiState.hasReceiveSmsPermission
                 )
             }
@@ -147,7 +188,8 @@ fun DashboardScreen(
                 )
                 StatusCard(
                     title = "Last Forwarding",
-                    value = "Email: ${log.emailStatus.name}  SMS: ${log.smsStatus.name}",
+                    value = log.notForwardedReason
+                        ?: "Email: ${log.emailStatus.name}  SMS: ${log.smsStatus.name}",
                     icon = Icons.Default.Email,
                     iconTint = MaterialTheme.colorScheme.tertiary
                 )

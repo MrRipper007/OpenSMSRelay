@@ -12,6 +12,7 @@ import io.github.opensmsrelay.domain.model.ForwardingLog
 import io.github.opensmsrelay.domain.repository.AppSettingsRepository
 import io.github.opensmsrelay.domain.repository.LogRepository
 import io.github.opensmsrelay.domain.repository.RuleRepository
+import io.github.opensmsrelay.notification.ForwardingStatusNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +22,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class DashboardUiState(
+    val isLoading: Boolean = true,
     val hasReceiveSmsPermission: Boolean = false,
     val hasSendSmsPermission: Boolean = false,
+    val canShowNotification: Boolean = true,
     val forwardingEnabled: Boolean = false,
     val activeRuleCount: Int = 0,
     val lastLog: ForwardingLog? = null,
@@ -35,7 +38,8 @@ class DashboardViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val appSettingsRepository: AppSettingsRepository,
     private val ruleRepository: RuleRepository,
-    private val logRepository: LogRepository
+    private val logRepository: LogRepository,
+    private val statusNotifier: ForwardingStatusNotifier
 ) : ViewModel() {
 
     private val _permissionRefresh = MutableStateFlow(0)
@@ -48,8 +52,10 @@ class DashboardViewModel @Inject constructor(
     ) { appSettings, rules, logs, _ ->
         val permState = context.getPermissionState()
         DashboardUiState(
+            isLoading = false,
             hasReceiveSmsPermission = permState.hasReceiveSms,
             hasSendSmsPermission = permState.hasSendSms,
+            canShowNotification = statusNotifier.canShow(),
             forwardingEnabled = appSettings.forwardingEnabled,
             activeRuleCount = rules.count { it.isEnabled },
             lastLog = logs.firstOrNull(),
@@ -62,7 +68,12 @@ class DashboardViewModel @Inject constructor(
         initialValue = DashboardUiState()
     )
 
+    /** Forwarding can only be turned on while its notification can be shown. */
     fun toggleForwarding(enabled: Boolean) {
+        if (enabled && !statusNotifier.canShow()) {
+            refreshPermissions()
+            return
+        }
         viewModelScope.launch {
             val current = appSettingsRepository.get()
             appSettingsRepository.save(current.copy(forwardingEnabled = enabled))
@@ -71,6 +82,7 @@ class DashboardViewModel @Inject constructor(
 
     fun refreshPermissions() {
         _permissionRefresh.value++
+        viewModelScope.launch { statusNotifier.refresh() }
     }
 
     private fun isBatteryOptimized(): Boolean {

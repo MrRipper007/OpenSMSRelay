@@ -48,8 +48,26 @@ Forwarding only happens when you explicitly create a rule. Nothing is forwarded 
 | `RECEIVE_SMS` | To intercept incoming SMS messages for rule matching |
 | `SEND_SMS` | To forward matched SMS messages to other phone numbers |
 | `INTERNET` | To send forwarded messages via SMTP email |
+| `POST_NOTIFICATIONS` | To show a notification while forwarding is on (Android 13+) |
+| `RECEIVE_BOOT_COMPLETED` | To restore that notification after a reboot |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK` | To finish forwarding a message while the app is in the background |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | To let you exempt the app from battery optimisation, if you choose |
 
 **Not requested:** `READ_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, location, camera, microphone.
+
+---
+
+## Acceptable Use
+
+Open SMS Relay is for forwarding messages from **your own phone**, or from a phone whose owner knows about the app and has given you permission.
+
+**Do not use it to monitor anyone without their knowledge and consent.** Secretly reading another person's messages may be illegal where you live. You are responsible for how you use the app.
+
+To make secret use harder, the app:
+
+- asks you to confirm that you own the phone or have its owner's permission before anything can be forwarded
+- shows a notification while forwarding is on, and will not turn forwarding on while that notification is blocked
+- has no hidden or stealth mode; changes that add one will not be accepted
 
 ---
 

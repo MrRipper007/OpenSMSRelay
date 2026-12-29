@@ -30,7 +30,7 @@ class ForwardingEngine @Inject constructor(
         val appSettings = appSettingsRepository.get()
         val storedBody = OtpMasker.maskIfEnabled(smsMessage.body, appSettings.otpMasking)
 
-        if (!appSettings.forwardingEnabled) {
+        if (!appSettings.isForwardingActive) {
             logRepository.insert(
                 ForwardingLog(
                     sender = smsMessage.sender,
@@ -111,7 +111,7 @@ class ForwardingEngine @Inject constructor(
         }
 
         if (rule.forwardSms) {
-            if (effectiveSmsDestinations.isEmpty()) {
+            if (!smsSettings.isEnabled || effectiveSmsDestinations.isEmpty()) {
                 smsStatus = ForwardingStatus.DISABLED
             } else {
                 smsStatus = ForwardingStatus.PENDING

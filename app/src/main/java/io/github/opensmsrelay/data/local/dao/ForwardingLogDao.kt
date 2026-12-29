@@ -16,6 +16,9 @@ interface ForwardingLogDao {
     @Query("SELECT * FROM forwarding_logs WHERE is_matched = 1 ORDER BY timestamp DESC")
     fun getMatchedFlow(): Flow<List<ForwardingLogEntity>>
 
+    @Query("SELECT * FROM forwarding_logs WHERE is_matched = 1 ORDER BY timestamp DESC, id DESC LIMIT 1")
+    fun getLatestMatchedFlow(): Flow<ForwardingLogEntity?>
+
     @Query("SELECT * FROM forwarding_logs WHERE is_matched = 0 ORDER BY timestamp DESC")
     fun getIgnoredFlow(): Flow<List<ForwardingLogEntity>>
 

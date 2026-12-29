@@ -26,6 +26,9 @@ class LogRepositoryImpl @Inject constructor(
         else -> getAllFlow()
     }
 
+    override fun getLatestMatchedFlow(): Flow<ForwardingLog?> =
+        logDao.getLatestMatchedFlow().map { it?.toDomain() }
+
     override suspend fun getAll(): List<ForwardingLog> =
         logDao.getAll().map { it.toDomain() }
 

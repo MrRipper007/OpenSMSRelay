@@ -3,4 +3,19 @@
     <string name="notification_channel_name">SMS Forwarding</string>
     <string name="notification_channel_description">Shown while the app is processing and forwarding an incoming message</string>
     <string name="notification_forwarding_text">Processing incoming message…</string>
+    <string name="status_channel_name">Forwarding status</string>
+    <string name="status_channel_description">Always shown while SMS forwarding is on</string>
+    <string name="status_notification_title">SMS forwarding is on</string>
+    <plurals name="status_active_rules">
+        <item quantity="one">%d active rule</item>
+        <item quantity="other">%d active rules</item>
+    </plurals>
+    <string name="status_no_rules">No active rules, so nothing will be forwarded</string>
+    <string name="status_waiting">Waiting for a matching message</string>
+    <string name="status_last_forwarded">Last forwarded: %s</string>
+    <string name="status_in_progress">Still sending the message from %s</string>
+    <string name="status_last_failed">Could not forward the message from %s</string>
+    <string name="status_not_sent">Message from %s matched but was not sent. Check your settings.</string>
+    <string name="status_action_logs">View logs</string>
+    <string name="status_action_turn_off">Turn off</string>
 </resources>
