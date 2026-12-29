@@ -59,7 +59,7 @@ class SmsForwarder @Inject constructor(
         destination: String,
         text: String
     ) = suspendCancellableCoroutine<Unit> { cont ->
-        val action = "io.github.opensmsrelay.SMS_SENT_${System.nanoTime()}"
+        val action = "${context.packageName}.SMS_SENT_${System.nanoTime()}"
 
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {

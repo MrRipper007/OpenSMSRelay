@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.opensmsrelay"
+        applicationId = "io.github.mrripper007.opensmsrelay"
         minSdk = 26
         targetSdk = 36
         versionCode = 2
@@ -32,6 +32,12 @@ android {
         debug {
             isMinifyEnabled = false
         }
+    }
+
+    // Google-encrypted metadata that F-Droid rejects in APKs.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

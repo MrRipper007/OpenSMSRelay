@@ -61,7 +61,7 @@ fun LogsScreen(
     LaunchedEffect(uiState.exportFilePath) {
         uiState.exportFilePath?.let { path ->
             val file = File(path)
-            val uri = FileProvider.getUriForFile(context, Constants.FILE_PROVIDER_AUTHORITY, file)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)

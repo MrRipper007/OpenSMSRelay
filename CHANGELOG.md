@@ -7,7 +7,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-29
+
+### Changed
+- The app ID is now `io.github.mrripper007.opensmsrelay`. Android treats this as a new app: set it up again, then uninstall the old one so that messages are not forwarded twice
 
 ### Added
 - Consent screen on first launch; nothing is forwarded until it is accepted, including after an update
@@ -29,7 +32,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Fixed JVM-safe email validation tests, manifest telephony declaration, and release R8 rules
 - Removed the unfinished PIN-lock placeholder and generated sample code
 
-## [1.0.0] - 2025-05-08
+## [1.0.0] - 2026-05-08
 
 ### Added
 - Dashboard with forwarding toggle, permission status, active rule count, last SMS, and last forwarding result
