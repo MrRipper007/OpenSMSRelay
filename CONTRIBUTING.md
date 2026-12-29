@@ -15,7 +15,7 @@ Thank you for considering a contribution. Please read this guide before submitti
 ### Clone and Build
 
 ```bash
-git clone https://github.com/opensmsrelay/OpenSMSRelay.git
+git clone https://github.com/MrRipper007/OpenSMSRelay.git
 cd OpenSMSRelay
 ./gradlew assembleDebug
 ```
@@ -100,6 +100,6 @@ These changes will be rejected:
 
 ## Reporting Issues
 
-Please use [GitHub Issues](https://github.com/opensmsrelay/OpenSMSRelay/issues) for bugs and feature requests.
+Please use [GitHub Issues](https://github.com/MrRipper007/OpenSMSRelay/issues) for bugs and feature requests.
 
 For security vulnerabilities, see [SECURITY.md](SECURITY.md).

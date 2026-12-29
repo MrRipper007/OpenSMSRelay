@@ -1,5 +1,6 @@
 package io.github.opensmsrelay.domain.usecase
 
+import io.github.opensmsrelay.core.common.Constants
 import io.github.opensmsrelay.core.common.csvEscape
 import io.github.opensmsrelay.core.common.toReadableDateTime
 import io.github.opensmsrelay.domain.repository.LogRepository
@@ -16,7 +17,7 @@ class ExportLogsUseCase @Inject constructor(
                 log.id.toString(),
                 log.timestamp.toReadableDateTime().csvEscape(),
                 log.sender.csvEscape(),
-                log.body.csvEscape(),
+                (if (log.isBodyPrivate) Constants.PRIVATE_BODY_PLACEHOLDER else log.body).csvEscape(),
                 (log.matchedRuleName ?: "").csvEscape(),
                 log.emailStatus.name,
                 log.smsStatus.name,

@@ -1,0 +1,4 @@
+* Fixed the release build
+* Email retries now use encrypted copies of the message and recipients
+* Privacy Mode now permanently redacts entries in the log and CSV exports
+* Removed the unfinished PIN lock placeholder

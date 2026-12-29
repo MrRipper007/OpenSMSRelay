@@ -23,4 +23,10 @@
 
 # Preserve stack traces
 -keepattributes SourceFile,LineNumberTable
+
+# Compile-time-only annotations referenced by Tink through security-crypto.
+-dontwarn com.google.errorprone.annotations.CanIgnoreReturnValue
+-dontwarn com.google.errorprone.annotations.CheckReturnValue
+-dontwarn com.google.errorprone.annotations.Immutable
+-dontwarn com.google.errorprone.annotations.RestrictedApi
 -renamesourcefileattribute SourceFile

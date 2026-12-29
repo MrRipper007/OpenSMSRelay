@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,7 +86,7 @@ fun LogsScreen(
                 title = { Text("Logs") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
                 actions = {
@@ -143,6 +144,10 @@ fun LogsScreen(
 @Composable
 private fun LogCard(log: ForwardingLog, onRetry: () -> Unit) {
     val isFailed = log.emailStatus == ForwardingStatus.FAILED || log.smsStatus == ForwardingStatus.FAILED
+    val bodyText = if (log.isBodyPrivate) Constants.PRIVATE_BODY_PLACEHOLDER else log.body
+    val canRetry = log.emailStatus == ForwardingStatus.FAILED &&
+        log.emailRecipients.isNotEmpty() &&
+        log.body != Constants.PRIVATE_BODY_PLACEHOLDER
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -172,7 +177,7 @@ private fun LogCard(log: ForwardingLog, onRetry: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                log.body.truncate(120),
+                bodyText.truncate(120),
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(4.dp))
@@ -190,6 +195,14 @@ private fun LogCard(log: ForwardingLog, onRetry: () -> Unit) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error
                 )
+            }
+            if (canRetry) {
+                TextButton(
+                    onClick = onRetry,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Retry email")
+                }
             }
         }
     }

@@ -5,21 +5,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.opensmsrelay.core.common.Constants
 import io.github.opensmsrelay.domain.model.ForwardingLog
 import io.github.opensmsrelay.domain.model.ForwardingStatus
-import io.github.opensmsrelay.domain.repository.EmailSettingsRepository
 import io.github.opensmsrelay.domain.repository.LogRepository
 import io.github.opensmsrelay.domain.usecase.ExportLogsUseCase
-import io.github.opensmsrelay.forwarding.ForwardingEngine
-import io.github.opensmsrelay.domain.model.SmsMessage
+import io.github.opensmsrelay.worker.EmailRetryScheduler
+import java.io.File
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.File
-import javax.inject.Inject
 
 data class LogsUiState(
     val logs: List<ForwardingLog> = emptyList(),
@@ -32,7 +31,7 @@ data class LogsUiState(
 class LogsViewModel @Inject constructor(
     private val logRepository: LogRepository,
     private val exportLogsUseCase: ExportLogsUseCase,
-    private val forwardingEngine: ForwardingEngine,
+    private val emailRetryScheduler: EmailRetryScheduler,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -81,6 +80,7 @@ class LogsViewModel @Inject constructor(
 
     fun clearLogs() {
         viewModelScope.launch {
+            emailRetryScheduler.cancelAll()
             logRepository.deleteAll()
             _showClearConfirm.value = false
         }
@@ -90,7 +90,7 @@ class LogsViewModel @Inject constructor(
         viewModelScope.launch {
             val csv = exportLogsUseCase()
             val exportDir = File(context.cacheDir, "exports").also { it.mkdirs() }
-            val file = File(exportDir, "opensmsrelay_logs.csv")
+            val file = File(exportDir, Constants.CSV_EXPORT_FILENAME)
             file.writeText(csv)
             _exportFilePath.value = file.absolutePath
         }
@@ -101,14 +101,19 @@ class LogsViewModel @Inject constructor(
     }
 
     fun retryFailedEmail(log: ForwardingLog) {
+        if (
+            log.emailStatus != ForwardingStatus.FAILED ||
+            log.emailRecipients.isEmpty() ||
+            log.body == Constants.PRIVATE_BODY_PLACEHOLDER
+        ) {
+            return
+        }
+
         viewModelScope.launch {
-            val message = SmsMessage(
-                sender = log.sender,
-                body = log.body,
-                receivedAt = log.timestamp
+            logRepository.update(
+                log.copy(emailStatus = ForwardingStatus.PENDING, errorMessage = null)
             )
-            // Re-process through ForwardingEngine with updated status
-            logRepository.update(log.copy(emailStatus = ForwardingStatus.PENDING, retryCount = log.retryCount + 1))
+            emailRetryScheduler.enqueue(log.id, replaceExisting = true)
         }
     }
 }

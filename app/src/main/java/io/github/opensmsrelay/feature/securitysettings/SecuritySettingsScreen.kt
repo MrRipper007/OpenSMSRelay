@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,7 +46,7 @@ fun SecuritySettingsScreen(
                 title = { Text("Security Settings") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 }
             )
@@ -120,7 +120,7 @@ fun SecuritySettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Privacy Mode", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Hide message bodies in the logs screen",
+                        "Permanently hide new log bodies in the app and CSV exports",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -128,29 +128,6 @@ fun SecuritySettingsScreen(
                 Switch(
                     checked = settings.privacyMode,
                     onCheckedChange = { viewModel.togglePrivacyMode(it) }
-                )
-            }
-
-            HorizontalDivider()
-
-            // PIN Lock (placeholder)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("App Lock (PIN)", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "Coming soon — app lock via PIN",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = settings.pinEnabled,
-                    onCheckedChange = { viewModel.togglePin(it) },
-                    enabled = false
                 )
             }
 

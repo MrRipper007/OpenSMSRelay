@@ -36,11 +36,4 @@ class SecuritySettingsViewModel @Inject constructor(
             appSettingsRepository.save(current.copy(privacyMode = enabled))
         }
     }
-
-    fun togglePin(enabled: Boolean) {
-        viewModelScope.launch {
-            val current = appSettingsRepository.get()
-            appSettingsRepository.save(current.copy(pinEnabled = enabled))
-        }
-    }
 }

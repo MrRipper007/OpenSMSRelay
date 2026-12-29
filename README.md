@@ -33,10 +33,10 @@ Forwarding only happens when you explicitly create a rule. Nothing is forwarded 
 
 - **Dashboard** — forwarding on/off toggle, permission status, active rule count, last SMS, last result
 - **Rules** — define which senders to forward; match by exact, contains, or regex; optional body keyword filter
-- **Email forwarding** — SMTP with SSL/TLS or STARTTLS; configurable recipients; retry on failure
+- **Email forwarding** — SMTP with SSL/TLS or STARTTLS; configurable recipients; four automatic retry attempts plus manual retry
 - **SMS forwarding** — forward to other phone numbers via SIM; multipart SMS support
 - **Logs** — local-only history of every SMS received; filterable by matched/ignored/failed; CSV export
-- **Security** — optional OTP masking (replaces 4-8 digit codes with `******`); Privacy Mode hides bodies in logs; no plaintext password storage
+- **Security** — optional OTP masking (replaces 4-8 digit codes with `******`); Privacy Mode permanently redacts protected entries in the UI and CSV exports; no plaintext password storage
 - **WorkManager retry** — failed email forwards are retried with exponential backoff
 
 ---
@@ -56,7 +56,7 @@ Forwarding only happens when you explicitly create a rule. Nothing is forwarded 
 ## Privacy Promise
 
 - All data stays on your device.
-- Logs are stored in a local Room database.
+- Logs and retry payloads are stored in a local SQLCipher-encrypted Room database.
 - SMTP password is stored using Android's `EncryptedSharedPreferences`.
 - No analytics. No crash reporting. No developer server. No cloud backup of sensitive data.
 
@@ -85,7 +85,7 @@ Forwarding only happens when you explicitly create a rule. Nothing is forwarded 
 ### Steps
 
 ```bash
-git clone https://github.com/opensmsrelay/OpenSMSRelay.git
+git clone https://github.com/MrRipper007/OpenSMSRelay.git
 cd OpenSMSRelay
 
 # Windows
@@ -100,17 +100,19 @@ The debug APK will be at:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Run Tests
+### Run Validation
 
 ```bash
-./gradlew test
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
 ```
+
+The same validation runs in GitHub Actions for pushes and pull requests. Signed releases are created manually.
 
 ---
 
 ## Install APK
 
-1. Download the APK from [Releases](https://github.com/opensmsrelay/OpenSMSRelay/releases)
+1. Download the APK from [Releases](https://github.com/MrRipper007/OpenSMSRelay/releases)
 2. Verify the SHA256 checksum listed in the release notes
 3. Enable "Install from unknown sources" in Android Settings → Security
 4. Open the APK file on your device to install
@@ -141,4 +143,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-GNU General Public License v3.0 — see [LICENSE](LICENSE).
+GNU General Public License v3.0 or later (`GPL-3.0-or-later`) — see [LICENSE](LICENSE).

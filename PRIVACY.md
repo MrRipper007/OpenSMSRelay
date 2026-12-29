@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** 2025-05-08
+**Last updated:** 2026-09-17
 
 Open SMS Relay is a local, consent-based utility. This document explains exactly what data the app handles and where it goes.
 
@@ -11,11 +11,17 @@ Open SMS Relay is a local, consent-based utility. This document explains exactly
 | Data | Stored where | Leaves device? |
 |---|---|---|
 | Forwarding rules | Local Room database | Never |
-| SMS log entries | Local Room database | Never |
+| SMS log entries and retry payloads | Local SQLCipher-encrypted Room database | Never |
 | SMTP host, port, username | Local DataStore (plaintext) | Never |
 | SMTP password | EncryptedSharedPreferences (AES-256) | Never |
 | Recipient emails / phone numbers | Local DataStore | Never |
 | App settings | Local DataStore | Never |
+
+---
+
+## Privacy Mode
+
+Privacy Mode marks new log entries as private. Their bodies remain permanently redacted in the app and CSV exports, while the encrypted payload remains available locally for email retry. Legacy entries whose content was already discarded cannot be retried.
 
 ---
 
@@ -70,4 +76,4 @@ You can:
 
 This application is fully open source under the GNU GPLv3 license. Anyone can audit the code at:
 
-https://github.com/opensmsrelay/OpenSMSRelay
+https://github.com/MrRipper007/OpenSMSRelay

@@ -12,6 +12,10 @@ data class ForwardingLogEntity(
     val timestamp: Long,
     val sender: String,
     val body: String,
+    @ColumnInfo(name = "email_recipients")
+    val emailRecipients: List<String>,
+    @ColumnInfo(name = "is_body_private")
+    val isBodyPrivate: Boolean,
     @ColumnInfo(name = "matched_rule_id")
     val matchedRuleId: Long?,
     @ColumnInfo(name = "matched_rule_name")

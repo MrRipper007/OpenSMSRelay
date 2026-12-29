@@ -2,6 +2,7 @@ package io.github.opensmsrelay
 
 import io.github.opensmsrelay.core.common.Constants
 import io.github.opensmsrelay.core.security.OtpMasker
+import io.github.opensmsrelay.core.common.isValidEmail
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,8 +55,10 @@ class EmailTemplateTest {
         val invalid = listOf("notanemail", "missing@", "@nodomain", "")
 
         valid.forEach { email ->
-            assertTrue("Should be valid: $email",
-                android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
+            assertTrue("Should be valid: $email", email.isValidEmail())
+        }
+        invalid.forEach { email ->
+            assertFalse("Should be invalid: $email", email.isValidEmail())
         }
     }
 }

@@ -1,0 +1,22 @@
+Open SMS Relay forwards incoming SMS messages to email addresses or other phone numbers that you choose. Nothing is forwarded until you create a rule and turn forwarding on.
+
+<b>Features</b>
+
+* Rules that match the sender exactly, by partial text or by regular expression, with an optional keyword filter for the message body
+* Email forwarding through your own SMTP server, with SSL/TLS or STARTTLS
+* SMS forwarding through your device's SIM, including long multipart messages
+* Automatic and manual retries for failed emails
+* Local log of received messages, with filters and CSV export
+* Optional OTP masking, which replaces 4-8 digit codes before forwarding
+* Privacy Mode, which redacts message bodies in the log and in CSV exports
+
+<b>Privacy</b>
+
+* No ads, analytics, crash reporting or developer-run server
+* Logs are kept in an encrypted database on your device
+* Your SMTP password is stored encrypted
+* No permission to read your existing SMS inbox or your contacts
+
+<b>Please note</b>
+
+Only SMS is supported, not RCS or messages from chat apps. Forwarded messages can contain private, banking or one-time codes, so only forward to destinations you control. Your mobile operator may charge for forwarded SMS.

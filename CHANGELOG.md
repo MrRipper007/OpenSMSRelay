@@ -7,6 +7,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] - Unreleased
+
+### Fixed
+- Restored validation CI for unit tests, lint, debug builds, and minified release builds
+- Made automatic and manual email retries use encrypted recipient and payload snapshots
+- Redacted Privacy Mode entries permanently in the logs UI and CSV exports
+- Added the Room 2-to-3 migration for retry metadata
+- Fixed JVM-safe email validation tests, manifest telephony declaration, and release R8 rules
+- Removed the unfinished PIN-lock placeholder and generated sample code
+
 ## [1.0.0] - 2025-05-08
 
 ### Added

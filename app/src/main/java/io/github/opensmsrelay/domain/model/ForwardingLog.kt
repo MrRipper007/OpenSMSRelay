@@ -5,6 +5,8 @@ data class ForwardingLog(
     val timestamp: Long = System.currentTimeMillis(),
     val sender: String,
     val body: String,
+    val emailRecipients: List<String> = emptyList(),
+    val isBodyPrivate: Boolean = false,
     val matchedRuleId: Long? = null,
     val matchedRuleName: String? = null,
     val isMatched: Boolean = false,

@@ -1,6 +1,7 @@
 package io.github.opensmsrelay.feature.dashboard
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -20,7 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Rule
+import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.Button
@@ -46,6 +47,7 @@ import io.github.opensmsrelay.core.designsystem.components.PermissionBanner
 import io.github.opensmsrelay.core.designsystem.components.StatusCard
 
 @OptIn(ExperimentalMaterial3Api::class)
+@SuppressLint("BatteryLife") // GitHub-distributed real-time relay; user explicitly opts out of Doze.
 @Composable
 fun DashboardScreen(
     onNavigateToRules: () -> Unit,
@@ -133,7 +135,7 @@ fun DashboardScreen(
             StatusCard(
                 title = "Active Rules",
                 value = uiState.activeRuleCount.toString(),
-                icon = Icons.Default.Rule,
+                icon = Icons.AutoMirrored.Filled.Rule,
                 iconTint = MaterialTheme.colorScheme.secondary
             )
 

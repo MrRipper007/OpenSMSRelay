@@ -12,8 +12,6 @@
 
 If you discover a security vulnerability in Open SMS Relay, please report it **privately** before disclosing publicly.
 
-**Email:** security@opensmsrelay.example (replace with actual contact)
-
 **GitHub:** Use [GitHub Private Security Advisories](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability)
 
 Please include:
@@ -21,8 +19,6 @@ Please include:
 - Steps to reproduce
 - Potential impact
 - Android version and device model (if relevant)
-
-We aim to respond within 72 hours and publish a fix within 14 days for critical issues.
 
 ---
 
@@ -43,10 +39,10 @@ The app's INTERNET permission is used exclusively for SMTP email sending. There 
 - `INTERNET`: for SMTP email only
 
 ### Local-Only Storage
-All data (logs, rules, settings) is stored in the app's private data directory. `android:allowBackup="false"` prevents cloud backup of sensitive data.
+Rules, logs, and retry payloads are stored in a SQLCipher-encrypted Room database in the app's private data directory. `android:allowBackup="false"` prevents cloud backup of sensitive data. Private log bodies are redacted in the UI and CSV exports.
 
 ### WorkManager
-Email retry uses WorkManager with `CONNECTED` network constraint. No data is sent until a network connection is available.
+Email retry uses WorkManager with a `CONNECTED` network constraint and an encrypted snapshot of the original recipients and forwarding payload. Failed sends receive up to four retry attempts; users may also retry terminal failures manually.
 
 ---
 

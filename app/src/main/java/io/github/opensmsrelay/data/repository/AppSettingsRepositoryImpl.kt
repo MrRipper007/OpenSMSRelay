@@ -21,7 +21,6 @@ class AppSettingsRepositoryImpl @Inject constructor(
             forwardingEnabled = prefs[PreferenceKeys.FORWARDING_ENABLED] ?: false,
             privacyMode = prefs[PreferenceKeys.PRIVACY_MODE] ?: false,
             otpMasking = prefs[PreferenceKeys.OTP_MASKING] ?: false,
-            pinEnabled = prefs[PreferenceKeys.PIN_ENABLED] ?: false
         )
     }
 
@@ -32,7 +31,6 @@ class AppSettingsRepositoryImpl @Inject constructor(
             prefs[PreferenceKeys.FORWARDING_ENABLED] = settings.forwardingEnabled
             prefs[PreferenceKeys.PRIVACY_MODE] = settings.privacyMode
             prefs[PreferenceKeys.OTP_MASKING] = settings.otpMasking
-            prefs[PreferenceKeys.PIN_ENABLED] = settings.pinEnabled
         }
     }
 }

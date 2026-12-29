@@ -14,7 +14,7 @@ import io.github.opensmsrelay.data.local.entity.RuleEntity
 
 @Database(
     entities = [RuleEntity::class, ForwardingLogEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(EnumConverters::class, ListConverter::class)
@@ -27,6 +27,20 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE rules ADD COLUMN email_destinations TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE rules ADD COLUMN sms_destinations TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE forwarding_logs ADD COLUMN email_recipients TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    "ALTER TABLE forwarding_logs ADD COLUMN is_body_private INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "UPDATE forwarding_logs SET is_body_private = 1 WHERE body = '[hidden]'"
+                )
             }
         }
     }

@@ -7,6 +7,7 @@ import io.github.opensmsrelay.domain.usecase.ExportLogsUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,5 +57,23 @@ class ExportLogsUseCaseTest {
         val csv = useCase()
         // Body with comma should be quoted
         assertTrue(csv.contains("\"Hello, World\""))
+    }
+
+    @Test
+    fun `private log bodies are redacted from CSV`() = runTest {
+        val log = ForwardingLog(
+            id = 2L,
+            sender = "BANK",
+            body = "Your private OTP is 987654",
+            isBodyPrivate = true,
+            isMatched = true,
+            emailStatus = ForwardingStatus.FAILED,
+            smsStatus = ForwardingStatus.NOT_ATTEMPTED
+        )
+        coEvery { logRepository.getAll() } returns listOf(log)
+
+        val csv = useCase()
+        assertTrue(csv.contains("[hidden]"))
+        assertFalse(csv.contains("987654"))
     }
 }
