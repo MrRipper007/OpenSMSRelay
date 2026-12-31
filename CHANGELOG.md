@@ -7,6 +7,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.1] - 2026-12-31
+
+### Changed
+- Updated the Gradle wrapper files to match Gradle 9.4.1. The app itself is unchanged
+
 ## [1.1.0] - 2026-12-29
 
 ### Changed
